@@ -1,6 +1,42 @@
-int totient[n + 1];
-for (int i = 1; i <= n; ++i) totient[i] = i;
-for (int i = 2; i <= n; ++i)
- if (totient[i] == i)
-  for (int j = i; j <= n; j += i)
-   totient[j] -= totient[j] / i;
+Let's say p is a prime, then φ(p) = p - 1 and φ(p ^ k) = (p ^ k) - (p ^ (k - 1))
+Let's say a and b are relatively primes; then φ(ab) = φ(a) * φ(b)
+Let's say they are not relatively prime and d = gcd(a, b),
+    then φ(ab) = φ(a) * φ(b) * (d / φ(d))
+Thus, using the first three properties, we can compute φ(n)
+n = p1 ^ a1 * p2 ^ a2 * ... * pk ^ ak
+φ(n) = φ(p1 ^ a1) * φ(p2 ^ a2) * ... * φ(pk ^ ak)
+φ(n) = ((p1 ^ a1) - (p1 ^ (a1 - 1))) * ((p2 ^ a2) - (p2 ^ (a2 - 1)))
+       * ... * ((pk ^ ak) - (pk ^ (ak - 1)))
+φ(n) = ((p1 ^ a1) * (1 - 1 / p1)) * ((p2 ^ a2) * (1 - 1 / p2)) * ... * ((pk ^ ak) * (1 - 1 / pk))
+φ(n) = n * (1 - 1 / p1) * (1 - 1 / p2) * ... * (1 - 1 / pk)
+
+// O(sqrt(n))
+int phi(int n) {
+    int result = n;
+    for (int i = 2; i * i <= n; ++i) {
+        if (n % i == 0) {
+            while (n % i == 0)
+                n /= i;
+            result -= result / i;
+        }
+    }
+    if (n > 1) {
+        result -= result / n;
+    }
+    return result;
+}
+
+// from 1..n, O(n loglog n)
+void phi_1_to_n(int n) {
+    vector<int> phi(n + 1);
+    for (int i = 0; i <= n; ++i) 
+        phi[i] = i;
+
+    for (int i = 2; i <= n; ++i) {
+        if (phi[i] == i) {
+            for (int j = i; j <= n; j += i) {
+                phi[j] -= phi[j] / i;
+            }
+        }
+    }
+}
